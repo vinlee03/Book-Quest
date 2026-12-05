@@ -8,6 +8,8 @@
 #include "ChestMonsterMoveset.generated.h"
 
 class UAnimMontage; //needed for the animation montage to be used in the attack function
+class UHealthComponent; //enemy hp value
+class UWidgetComponent; //the bar showing enemy hp
 UCLASS()
 class BOOKQUEST_API AChestMonsterMoveset : public ACharacter
 {
@@ -80,6 +82,14 @@ public:
 
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
+	//keeps track of the enemy health and takes damage from player attacks
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UHealthComponent> HealthComponent; //health component for the enemy character
+
+	//floating health bar above the enemy's head
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UWidgetComponent> HealthBarWidgetComponent; //widget component for the enemy character's health bar
 
 protected:
 	//Cooldown code: start attack when cooldown is finished

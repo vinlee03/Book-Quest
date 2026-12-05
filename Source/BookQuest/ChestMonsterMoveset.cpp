@@ -9,6 +9,8 @@
 #include "Animation/AnimMontage.h"
 #include "TimerManager.h"
 #include "Engine/Engine.h" //onscreen help with debugging
+#include "HealthComponent.h"
+#include "Components/WidgetComponent.h"
 
 // Sets default values
 AChestMonsterMoveset::AChestMonsterMoveset()
@@ -19,6 +21,17 @@ AChestMonsterMoveset::AChestMonsterMoveset()
 	AIControllerClass = AAIController::StaticClass(); // Assigns Unreal's built in AI controller class to this enemy character
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned; // Automatically gives the AI controller to this enemy character when it is placed in the world or spawned
 
+	HealthComponent = CreateDefaultSubobject<UHealthComponent>(TEXT("HealthComponent")); // Create the health component for the enemy character
+
+
+	HealthBarWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("HealthBarWidget")); // Create floating hp bar above the enemy's head
+	HealthBarWidgetComponent->SetupAttachment(GetRootComponent()); // Attach the health bar widget to the root component of the enemy character
+	HealthBarWidgetComponent->SetRelativeLocation(FVector(0.0f, 0.0f, 120.0f));//above enemy's head position. determines how high the hp bar is
+	HealthBarWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen); // Set the widget space to screen space so that it always faces the camera
+	HealthBarWidgetComponent->SetDrawSize(FVector2D(120.0f, 14.0f));
+
+
+
 }
 
 // Called when the game starts or when spawned
@@ -26,6 +39,10 @@ void AChestMonsterMoveset::BeginPlay()
 {
 	Super::BeginPlay(); // Get a reference to the player character when the game starts
 	PlayerCharacter = UGameplayStatics::GetPlayerCharacter(GetWorld(), 0); // Get a reference to the player character when the game starts
+
+	//connects floating bar to hp component so component updates when enemy takes damage
+	HealthBarWidgetComponent->InitWidget();
+	HealthComponent->SetHealthBarWidget(HealthBarWidgetComponent->GetUserWidgetObject());
 	
 }
 // Called every frame

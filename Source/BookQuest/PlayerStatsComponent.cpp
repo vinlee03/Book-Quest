@@ -101,6 +101,25 @@ void UPlayerStatsComponent::AddBonusAttack(float Amount)
 	UpdateHUD();
 }
 
+//boosts level after completing quest
+void UPlayerStatsComponent::AddLevels(int32 Amount)
+{
+	if (Amount <= 0)
+	{
+		return;
+	}
+
+	Level = FMath::Clamp(Level + Amount, 1, MaxLevel);
+	if (Level >= MaxLevel)
+	{
+		CurrentXP = 0;
+	}
+	RecalculateStats(true);
+	OnLevelUp.Broadcast(Level);
+	UpdateHUD();
+
+}
+
 int32 UPlayerStatsComponent::GetXPForNextLevel() const
 {
 	return XPPerLevel * Level;

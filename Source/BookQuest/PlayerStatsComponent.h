@@ -41,6 +41,19 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Stats")
 	float BonusAttack = 0.0f;
 
+	//Quest progress mechanic startsout with quest not going. it has to being by approaching npc
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Quest")
+	bool bookQuestAccepted = false;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Quest")
+	bool bookQuestComplete = false;
+
+	//sets enemy defeat tracker to 0 at the start of the quest.
+	//really good mechanic it prevents previous gameplay from messing up the quest values
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category ="Quest")
+	int32 QuestStartKills = 0;
+	
+
 	//sets the maximum level to 99
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category ="Stats")
 	int32 MaxLevel = 99;
@@ -72,6 +85,10 @@ public:
 	//permanent attack increase, might alter later for quest reward
 	UFUNCTION(BlueprintCallable, Category ="Stats")
 	void AddBonusAttack(float Amount);
+
+	//this creates quest reward of an instant 10+ level boost
+	UFUNCTION(BlueprintCallable, Category ="Stats")
+	void AddLevels(int32 Amount);
 
 	UFUNCTION(BlueprintPure, Category = "Stats")
 	int32 GetXPForNextLevel() const;

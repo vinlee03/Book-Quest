@@ -10,6 +10,7 @@
 class UAnimMontage; //needed for the animation montage to be used in the attack function
 class UHealthComponent; //enemy hp value
 class UWidgetComponent; //the bar showing enemy hp
+class UAnimationAsset; //death animation for enemy
 UCLASS()
 class BOOKQUEST_API AChestMonsterMoveset : public ACharacter
 {
@@ -52,6 +53,13 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy Battle")
 	float attackDamageDelay = 0.5f;
 
+	//death animation plays when enemy health reaches 0
+	UPROPERTY(EditAnywhere, BlueprintReadWrite,Category ="Enemy Battle")
+	TObjectPtr<UAnimationAsset>DeathAnimation;
+
+	//Seconds after death before the enemy disappears
+	UPROPERTY(EditAnywhere, BlueprintReadWrite,Category="Enemy Battle")
+	float DeathDisappearDelay = 3.0f;
 	
 
 public:	
@@ -105,6 +113,10 @@ protected:
 
 	//turen enemy to face the player
 	void FacePlayer();
+
+	//called by health component after hp reaches 0
+	UFUNCTION()
+	void HandleDeath(AActor* Killer);
 
 private: 
 	float LastAttackTime = -1000.f; // Initialize to negative 1000 to allow immediate attack on spawn

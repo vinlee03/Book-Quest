@@ -11,6 +11,9 @@
 #include "Engine/Engine.h" //onscreen help with debugging
 #include "HealthComponent.h"
 #include "Components/WidgetComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Animation/AnimationAsset.h"
 
 // Sets default values
 AChestMonsterMoveset::AChestMonsterMoveset()
@@ -43,6 +46,9 @@ void AChestMonsterMoveset::BeginPlay()
 	//connects floating bar to hp component so component updates when enemy takes damage
 	HealthBarWidgetComponent->InitWidget();
 	HealthComponent->SetHealthBarWidget(HealthBarWidgetComponent->GetUserWidgetObject());
+
+	//run handledeath when hp component reaches 0
+	HealthComponent->OnDeath.AddDynamic(this, &AChestMonsterMoveset::HandleDeath);
 	
 }
 // Called every frame
@@ -209,6 +215,41 @@ void AChestMonsterMoveset::FacePlayer()
 {
 	FVector ToPlayer = PlayerCharacter->GetActorLocation() - GetActorLocation();
 	SetActorRotation(FRotator(0.0f, ToPlayer.Rotation().Yaw, 0.0f));// Rotate the enemy to face the player character without tilting
+}
+
+void AChestMonsterMoveset::HandleDeath(AActor* Killer)
+{
+	if (enemyIsCooked)
+	{
+		return;//already cooked
+	}
+	enemyIsCooked = true; //stops all chasing and attacking when this is true.
+	enemyIsAttackingNow = false;
+
+	//cancel bite animation
+	GetWorldTimerManager().ClearTimer(AttackCooldownTimerHandle);
+
+	//stop movement
+	if (AAIController* AIController = Cast<AAIController>(GetController()))
+	{
+		AIController->StopMovement();
+	}
+	GetCharacterMovement()->DisableMovement();
+
+	//allows player to walk through the body no collision
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	//hide floating hp bar
+	HealthBarWidgetComponent->SetVisibility(false);
+
+	//play the death animation one time. holds frame does not loop
+	if (DeathAnimation)
+	{
+		GetMesh()->PlayAnimation(DeathAnimation, false);
+	}
+
+	//remove the enemy from the level after a small delay
+	SetLifeSpan(DeathDisappearDelay);
 }
 
 

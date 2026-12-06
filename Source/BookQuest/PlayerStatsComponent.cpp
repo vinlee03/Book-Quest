@@ -1,0 +1,153 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "PlayerStatsComponent.h"
+#include "HealthComponent.h"
+#include "MeleeAttackComponent.h"
+#include "Blueprint/UserWidget.h"
+#include "Components/TextBlock.h"
+#include "TimerManager.h"
+
+// Sets default values for this component's properties
+UPlayerStatsComponent::UPlayerStatsComponent()
+{
+	//component does not run every frame that's not needed
+	PrimaryComponentTick.bCanEverTick = false;
+
+	// ...
+}
+
+
+// Called when the game starts
+void UPlayerStatsComponent::BeginPlay()
+{
+	Super::BeginPlay();
+
+	//connect to the other components on the player
+	AActor* OwnerActor = GetOwner();
+	if (OwnerActor)
+	{
+		HealthComp = OwnerActor->FindComponentByClass<UHealthComponent>();
+		MeleeComp = OwnerActor->FindComponentByClass<UMeleeAttackComponent>();
+	}
+
+	//remember level 1 vals so every higher level can add on top of it
+	if (HealthComp)
+	{
+		startingHP = HealthComp->MaxHealth;
+	}
+	if (MeleeComp)
+	{
+		startingAttackPow = MeleeComp->AttackDamage;
+	}
+	RecalculateStats(true);
+
+	//hud created by hp component, small frame delay before it is updated
+	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateUObject(this, &UPlayerStatsComponent::UpdateHUD));
+
+	// ...
+	
+}
+
+void UPlayerStatsComponent::AddKill(int32 XPReward)
+{
+	EnemiesDefeated++;
+	OnEnemyKilled.Broadcast(EnemiesDefeated);
+	AddXp(XPReward);
+}
+
+void UPlayerStatsComponent::AddXp(int32 Amount)
+{
+	if (Level >= MaxLevel || Amount <= 0)
+	{
+		UpdateHUD();
+		return;
+	}
+
+	CurrentXP += Amount;
+	bool bLeveledUp = false;
+
+	//a big xp gain can Level up more than once
+	while (Level < MaxLevel)
+	{
+		int32 Needed = GetXPForNextLevel();
+		if (CurrentXP < Needed)
+		{
+			break;
+		}
+		CurrentXP -= Needed;
+		Level++;
+		bLeveledUp = true;
+	}
+
+	if (Level >= MaxLevel)
+	{
+		CurrentXP = 0;
+	}
+
+	if (bLeveledUp)
+	{
+		//Level up refils hp bar
+		RecalculateStats(true);
+		OnLevelUp.Broadcast(Level);
+	}
+	UpdateHUD();
+}
+
+void UPlayerStatsComponent::AddBonusAttack(float Amount)
+{
+	BonusAttack += Amount;
+	RecalculateStats(false);
+	UpdateHUD();
+}
+
+int32 UPlayerStatsComponent::GetXPForNextLevel() const
+{
+	return XPPerLevel * Level;
+}
+
+void UPlayerStatsComponent::RecalculateStats(bool bRefilHealth)
+{
+	if (HealthComp)
+	{
+		HealthComp->SetMaxHealth(startingHP + (Level - 1) * HealthPerLevel, bRefilHealth);
+	}
+	if (MeleeComp)
+	{
+		MeleeComp->AttackDamage = startingAttackPow + (Level - 1) * AttackPerLevel + BonusAttack;
+	}
+}
+
+void UPlayerStatsComponent::UpdateHUD()
+{
+	if (!HealthComp || !HealthComp->PlayerHUDWidget)
+	{
+		return;
+	}
+	if (UTextBlock* LevelText = Cast<UTextBlock>(HealthComp->PlayerHUDWidget->GetWidgetFromName(TEXT("LevelText"))))
+	{
+		FString Text;
+		if (Level >= MaxLevel)
+		{
+			//this creates the HUD layout for level up display
+			Text = FString::Printf(TEXT("Level %d (MAX) Attack %.0f"), Level, MeleeComp ? MeleeComp->AttackDamage : 0.0f);
+		}
+		else
+		{
+			//this creates the HUD layout for level up display
+			Text = FString::Printf(TEXT("Level %d XP %d / %d Attack %.0f"), Level, CurrentXP, GetXPForNextLevel(), MeleeComp ? MeleeComp->AttackDamage : 0.0f);
+		}
+		LevelText->SetText(FText::FromString(Text));
+	}
+}
+
+
+/*
+// Called every frame
+void UPlayerStatsComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+	// ...
+}*/
+

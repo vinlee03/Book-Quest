@@ -61,6 +61,10 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite,Category="Enemy Battle")
 	float DeathDisappearDelay = 3.0f;
 	
+	//xp player gets from killing enemy
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category ="Enemy Battle")
+	int32 XPReward = 50;
+	
 
 public:	
 	// Called every frame

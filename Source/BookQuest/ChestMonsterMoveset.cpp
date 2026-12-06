@@ -14,6 +14,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Animation/AnimationAsset.h"
+#include "PlayerStatsComponent.h"
 
 // Sets default values
 AChestMonsterMoveset::AChestMonsterMoveset()
@@ -224,6 +225,13 @@ void AChestMonsterMoveset::HandleDeath(AActor* Killer)
 		return;//already cooked
 	}
 	enemyIsCooked = true; //stops all chasing and attacking when this is true.
+	if (Killer)
+	{
+		if (UPlayerStatsComponent* Stats = Killer->FindComponentByClass<UPlayerStatsComponent>())
+		{
+			Stats->AddKill(XPReward);
+		}
+	}
 	enemyIsAttackingNow = false;
 
 	//cancel bite animation

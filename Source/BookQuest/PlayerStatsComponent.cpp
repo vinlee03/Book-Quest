@@ -48,7 +48,7 @@ void UPlayerStatsComponent::BeginPlay()
 	// ...
 	
 }
-
+//called by enemy when a monster is killed by the player.
 void UPlayerStatsComponent::AddKill(int32 XPReward)
 {
 	EnemiesDefeated++;
@@ -58,6 +58,7 @@ void UPlayerStatsComponent::AddKill(int32 XPReward)
 
 void UPlayerStatsComponent::AddXp(int32 Amount)
 {
+	//once the character reaches max level they stop gaining xp
 	if (Level >= MaxLevel || Amount <= 0)
 	{
 		UpdateHUD();
@@ -80,6 +81,7 @@ void UPlayerStatsComponent::AddXp(int32 Amount)
 		bLeveledUp = true;
 	}
 
+	//helps improve the xp visual once the player reaches max level
 	if (Level >= MaxLevel)
 	{
 		CurrentXP = 0;
@@ -93,7 +95,7 @@ void UPlayerStatsComponent::AddXp(int32 Amount)
 	}
 	UpdateHUD();
 }
-
+//attack power increase the player gets when they level up
 void UPlayerStatsComponent::AddBonusAttack(float Amount)
 {
 	BonusAttack += Amount;
@@ -119,12 +121,12 @@ void UPlayerStatsComponent::AddLevels(int32 Amount)
 	UpdateHUD();
 
 }
-
+//makes each level cost a bit more xp than the previous level
 int32 UPlayerStatsComponent::GetXPForNextLevel() const
 {
 	return XPPerLevel * Level;
 }
-
+//stats for level ups are created by rebuilding on level one stats. this is more consistent than using only current values.
 void UPlayerStatsComponent::RecalculateStats(bool bRefilHealth)
 {
 	if (HealthComp)
@@ -138,7 +140,7 @@ void UPlayerStatsComponent::RecalculateStats(bool bRefilHealth)
 }
 
 void UPlayerStatsComponent::UpdateHUD()
-{
+{	//put here as a safety measure to prevent game from crashing if the hud does not currently exist
 	if (!HealthComp || !HealthComp->PlayerHUDWidget)
 	{
 		return;

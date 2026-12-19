@@ -128,29 +128,6 @@ void AChestMonsterMoveset::CheckForPlayer()
 
 
 
-	/* AAIController* AIController = Cast<AAIController>(GetController()); // Get the AI controller for this enemy character
-	if (AIController == nullptr)
-	{
-		return;
-	}
-
-	
-	
-	//if enemy enters detection range then enemy chases player
-	if (Distance <= DetectionRange)
-	{
-		if (!enemyIsChasing || AIController->GetMoveStatus() == EPathFollowingStatus::Idle)
-		{
-
-			AIController->MoveToActor(PlayerCharacter, StopDistance);
-			enemyIsChasing = true; // Set the chasing flag to true
-		}
-	}
-	else if (Distance > DetectionRange && enemyIsChasing)
-	{
-		AIController->StopMovement(); // Stop the enemy's movement if the player is out of detection range
-		enemyIsChasing = false; // Set the chasing flag to false
-	} */
 }
 
 void AChestMonsterMoveset::TryAttack()
@@ -201,7 +178,8 @@ void AChestMonsterMoveset::DealDamageToPlayer()
 	}
 
 	//only hit if player is still close. a buffer that hits player even if they step back a small amount
-	if (GetDistanceTo(PlayerCharacter) <= AttackRange + 50.0f)
+	const float attackRangeChangeAmount = 50.f;
+	if (GetDistanceTo(PlayerCharacter) <= AttackRange + attackRangeChangeAmount)
 	{
 		UGameplayStatics::ApplyDamage(PlayerCharacter, attackDamage, GetController(), this, nullptr);
 	}

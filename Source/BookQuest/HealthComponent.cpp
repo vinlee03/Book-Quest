@@ -35,8 +35,8 @@ void UHealthComponent::BeginPlay()
 	
 	if (PlayerHUDClass)
 	{
-		APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 0);
-		if (PlayerController)
+		//APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 0);
+		if (APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 0))
 		{
 			PlayerHUDWidget = CreateWidget<UUserWidget>(PlayerController, PlayerHUDClass);
 			if (PlayerHUDWidget)

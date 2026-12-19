@@ -16,7 +16,7 @@ UMeleeAttackComponent::UMeleeAttackComponent()
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = false; //only does work when the player swings
 
-	// ...
+	
 }
 
 void UMeleeAttackComponent::DoMeleeHit()
@@ -28,7 +28,7 @@ void UMeleeAttackComponent::DoMeleeHit()
 	}
 
 	//the hit area is a sphere in front of player character
-	FVector HitCenter = OwnerActor->GetActorLocation() + OwnerActor->GetActorForwardVector() * (AttackReach * 0.5f);
+	const FVector HitCenter = OwnerActor->GetActorLocation() + OwnerActor->GetActorForwardVector() * (AttackReach * 0.5f);
 
 	//only look for characters and never hit self
 	TArray<TEnumAsByte<EObjectTypeQuery>>ObjectTypes;
@@ -59,22 +59,5 @@ void UMeleeAttackComponent::DoMeleeHit()
 	}
 }
 
-/*
-// Called when the game starts
-void UMeleeAttackComponent::BeginPlay()
-{
-	Super::BeginPlay();
-
-	// ...
-	
-}
 
 
-// Called every frame
-void UMeleeAttackComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	// ...
-}
-*/

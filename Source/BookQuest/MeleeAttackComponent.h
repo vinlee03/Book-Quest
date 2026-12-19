@@ -35,14 +35,5 @@ public:
 	//call this from the player's attack at the moment the sword should hit
 	UFUNCTION(BlueprintCallable, Category = "Melee Attack")
 	void DoMeleeHit();
-/*
-protected:
-	// Called when the game starts
-	virtual void BeginPlay() override;
 
-public:	
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
-
-		*/
 };

@@ -59,9 +59,7 @@ protected:
 	//tracks quest progress
 	int32 GetKillProgress() const;
 
-	//message above players head for quest data 
-	void ShowPlayerText(const FString& message, FColor Color, float Duration);
-	void HidePlayerText();
+	
 
 	//text faces camera
 	void FaceCamera(UTextRenderComponent* Text);
@@ -83,6 +81,11 @@ protected:
 	//timer to hide player text
 	FTimerHandle PlayerTextTimer;
 
+private:
+
+	//message above players head for quest data 
+	void ShowPlayerText(const FString& message, FColor Color, float Duration);
+	void HidePlayerText();
 
 	/*
 public:	

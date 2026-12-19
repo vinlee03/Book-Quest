@@ -104,8 +104,7 @@ public:
 	TObjectPtr<UWidgetComponent> HealthBarWidgetComponent; //widget component for the enemy character's health bar
 
 protected:
-	//Cooldown code: start attack when cooldown is finished
-	void TryAttack();
+	
 
 	//damage player if still close when attack lands
 	UFUNCTION(BlueprintCallable, Category = "Enemy Battle")
@@ -123,8 +122,11 @@ protected:
 	void HandleDeath(AActor* Killer);
 
 private: 
+	void TryAttack();
 	float LastAttackTime = -1000.f; // Initialize to negative 1000 to allow immediate attack on spawn
 	FTimerHandle AttackCooldownTimerHandle; // Times when the bite attack lands
+	//Cooldown code: start attack when cooldown is finished
+	
 
 
 

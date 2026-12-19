@@ -94,10 +94,10 @@ public:
 	int32 GetXPForNextLevel() const;
 
 	//level bonus to max hp and damage
-	void RecalculateStats(bool bRefilHealth);
+//	void RecalculateStats(bool bRefilHealth);
 
 	//update the level up text as part of the player HUD
-	void UpdateHUD();
+	//void UpdateHUD();
 
 
 protected:
@@ -114,10 +114,13 @@ protected:
 	float startingHP = 100.0f;
 	float startingAttackPow = 25.0f;
 
-	/*
-public:	
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
-	*/
+private:
+
+
+	//level bonus to max hp and damage
+	void RecalculateStats(bool bRefilHealth);
+	//update the level up text as part of the player HUD
+	void UpdateHUD();
+
 		
 };

@@ -72,14 +72,27 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
+	
+	//void HandleTakeAnyDamage(AActor* DamagedActor, float Damage, const class UDamageType* DamageType, class AController* InstigatedBy, AActor* DamageCauser);
+
+	//void UpdateHealthBar(); // function to update the health bar widget when the health changes
+
+	
+
+private:
+
 	//Unreal calls this function whenever applyDamage hits the character
 	UFUNCTION()
+
 	void HandleTakeAnyDamage(AActor* DamagedActor, float Damage, const class UDamageType* DamageType, class AController* InstigatedBy, AActor* DamageCauser);
 
 	void UpdateHealthBar(); // function to update the health bar widget when the health changes
 
 	UPROPERTY()
 	TObjectPtr<UUserWidget> HealthBarWidget; // pointer to the health bar widget
+
+
+
 
 //public:	
 	// Called every frame

@@ -14,7 +14,7 @@ UPlayerStatsComponent::UPlayerStatsComponent()
 	//component does not run every frame that's not needed
 	PrimaryComponentTick.bCanEverTick = false;
 
-	// ...
+	
 }
 
 
@@ -24,8 +24,8 @@ void UPlayerStatsComponent::BeginPlay()
 	Super::BeginPlay();
 
 	//connect to the other components on the player
-	AActor* OwnerActor = GetOwner();
-	if (OwnerActor)
+	//AActor* OwnerActor = GetOwner();
+	if (AActor* OwnerActor = GetOwner())
 	{
 		HealthComp = OwnerActor->FindComponentByClass<UHealthComponent>();
 		MeleeComp = OwnerActor->FindComponentByClass<UMeleeAttackComponent>();
@@ -44,8 +44,6 @@ void UPlayerStatsComponent::BeginPlay()
 
 	//hud created by hp component, small frame delay before it is updated
 	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateUObject(this, &UPlayerStatsComponent::UpdateHUD));
-
-	// ...
 	
 }
 //called by enemy when a monster is killed by the player.
@@ -95,6 +93,7 @@ void UPlayerStatsComponent::AddXp(int32 Amount)
 	}
 	UpdateHUD();
 }
+
 //attack power increase the player gets when they level up
 void UPlayerStatsComponent::AddBonusAttack(float Amount)
 {
@@ -121,11 +120,13 @@ void UPlayerStatsComponent::AddLevels(int32 Amount)
 	UpdateHUD();
 
 }
+
 //makes each level cost a bit more xp than the previous level
 int32 UPlayerStatsComponent::GetXPForNextLevel() const
 {
 	return XPPerLevel * Level;
 }
+
 //stats for level ups are created by rebuilding on level one stats. this is more consistent than using only current values.
 void UPlayerStatsComponent::RecalculateStats(bool bRefilHealth)
 {
@@ -148,15 +149,20 @@ void UPlayerStatsComponent::UpdateHUD()
 	if (UTextBlock* LevelText = Cast<UTextBlock>(HealthComp->PlayerHUDWidget->GetWidgetFromName(TEXT("LevelText"))))
 	{
 		FString Text;
+		const float currentPlayerPower = MeleeComp ? MeleeComp->AttackDamage : 0.0f;
+		//const string attackHudDisplay = "Level %d (MAX) Attack %.0f";
+		
+
 		if (Level >= MaxLevel)
 		{
+			
 			//this creates the HUD layout for level up display
-			Text = FString::Printf(TEXT("Level %d (MAX) Attack %.0f"), Level, MeleeComp ? MeleeComp->AttackDamage : 0.0f);
+			Text = FString::Printf(TEXT("Level %d (MAX) Attack %.0f"), Level, currentPlayerPower);
 		}
 		else
 		{
 			//this creates the HUD layout for level up display
-			Text = FString::Printf(TEXT("Level %d XP %d / %d Attack %.0f"), Level, CurrentXP, GetXPForNextLevel(), MeleeComp ? MeleeComp->AttackDamage : 0.0f);
+			Text = FString::Printf(TEXT("Level %d XP %d / %d Attack %.0f"), Level, CurrentXP, GetXPForNextLevel(),currentPlayerPower);
 		}
 		LevelText->SetText(FText::FromString(Text));
 	}
